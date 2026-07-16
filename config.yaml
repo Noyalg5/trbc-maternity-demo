@@ -1,0 +1,82 @@
+# TRBC Maternity Demo — central config
+#
+# Design invariant (c): EVERY tunable lives here. No hardcoded values in
+# source. Scaling from demo -> production is editing this file, plus
+# implementing the corresponding DataSource / LLMProvider backend.
+
+data:
+  # synthetic | mysql | nhs_fhir — swap backend without touching pipeline/model/service.
+  source: synthetic
+  n_records: 2000
+  random_seed: 42
+  # Fraction of rows with bmi / booking_delay_weeks missing (synthetic backend only —
+  # simulates real-world data collection gaps so the clean() stage has genuine work).
+  missingness_rate: 0.04
+
+pipeline:
+  processed_dir: data/processed
+  reports_dir: data/reports
+  splits:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+
+model:
+  hidden_layers: 2
+  hidden_units: 32
+  dropout: 0.2
+  epochs: 20
+  lr: 0.001
+  batch_size: 32
+  # Stop training if val macro-F1 hasn't improved for this many epochs.
+  early_stopping_patience: 5
+
+explainability:
+  # Design invariant (d): explainability is mandatory, this section only
+  # tunes HOW SHAP explanations are produced, never WHETHER they are produced.
+  method: shap
+  background_samples: 100
+
+fairness:
+  # Design invariant (e): fairness metrics are first-class, always computed.
+  enabled: true
+  protected_attributes:
+    - ethnicity
+    - age_band
+    - deprivation_decile
+  metrics:
+    - demographic_parity_difference
+    - equalized_odds_difference
+
+service:
+  host: 0.0.0.0
+  port: 8000
+
+chatbot:
+  languages:
+    - en
+    - ur
+    - pl
+    - ar
+  # mock | anthropic | openai — swappable via LLMProvider interface.
+  # Defaults to mock (deterministic, no API key needed) so `make chatbot`
+  # and the test suite work out of the box. Set to anthropic + put a real
+  # ANTHROPIC_API_KEY in .env for live LLM responses.
+  llm_provider: mock
+  anthropic_model: claude-sonnet-5
+  # Client-side base URL for calling /service's /predict — distinct from
+  # service.host (a bind address, not a connect address).
+  service_base_url: http://localhost:8000
+  log_dir: chatbot/logs
+
+dashboard:
+  host: 0.0.0.0
+  port: 8501
+
+db:
+  host: localhost
+  port: 3307
+  name: trbc_deliveries
+  user: trbc_app
+  password: changeme
+  root_password: changeme_root

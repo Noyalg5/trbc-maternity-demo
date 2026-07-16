@@ -1,0 +1,37 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.uv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data / model artifacts
+/data/*.csv
+/data/*.db
+/data/processed/
+/data/reports/
+/model/runs/
+/model/reports/
+/chatbot/logs/
+*.pt
+*.pth
+*.ckpt
+*.joblib
+
+# Docker / MySQL volumes
+infra/mysql/data/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Streamlit
+.streamlit/secrets.toml
